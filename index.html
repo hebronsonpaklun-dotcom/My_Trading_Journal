@@ -294,6 +294,7 @@ hr.mdivider{border:none;border-top:1px solid var(--border);margin:16px 0}
   <button type="button" class="tab active" data-tab="journal">📒 Journal</button>
   <button type="button" class="tab" data-tab="analytics">📊 Analytics</button>
   <button type="button" class="tab" data-tab="checklist">✅ Entry Checklist</button>
+  <button type="button" class="tab" data-tab="exitchecklist">🚪 Exit Checklist</button>
   <button type="button" class="tab" data-tab="risk">⚖️ Risk Calc</button>
   <button type="button" class="tab" data-tab="sync">☁️ Backup / Sync</button>
 </div>
@@ -353,13 +354,16 @@ hr.mdivider{border:none;border-top:1px solid var(--border);margin:16px 0}
       <div class="form-group"><label>Target Price</label><input type="number" id="f-tp" step="0.01" placeholder="245.00" data-input="liveValidate"><div class="field-err" id="e-tp"></div></div>
       <div class="form-group"><label>Exit Price</label><input type="number" id="f-exit" step="0.01" placeholder="—" data-input="liveValidate"></div>
       <div class="form-group"><label>Exit Date</label><input type="date" id="f-exitdate"></div>
-      <div class="form-group"><label>Position Size (USD)</label><input type="number" id="f-size" placeholder="2000"></div>
+      <div class="form-group"><label>Shares 股數</label><input type="number" id="f-shares" step="1" placeholder="e.g. 3" data-input="calcSize"></div>
+      <div class="form-group"><label>Position Size (USD) <span style="font-weight:400;color:var(--text2);font-size:11px">= 股數 × Entry，可手動覆蓋</span></label><input type="number" id="f-size" placeholder="2000" data-input="calcSizeManual"></div>
       <div class="form-group"><label>Fees (USD)</label><input type="number" id="f-fees" step="0.01" placeholder="0"></div>
       <div class="form-group"><label>Earnings Date 財報日</label><input type="date" id="f-earn"></div>
       <div class="form-group"><label>持倉過財報？</label><select id="f-earnhold"><option value="">—</option><option>否 No</option><option>是 Yes</option></select></div>
       <div class="form-group"><label>Emotion</label>
         <select id="f-emo"><option>😐 Neutral</option><option>😎 Confident</option><option>😬 Hesitant</option><option>😤 Rushed</option><option>😰 Anxious</option><option>😡 FOMO</option></select>
       </div>
+      <div class="form-group"><label>分批止賺？(1R走一半)</label><select id="f-partialtp"><option value="">—</option><option>是 Yes</option><option>否 No</option><option>N/A</option></select></div>
+      <div class="form-group"><label>跟足 Trailing Stop？</label><select id="f-trailfollow"><option value="">—</option><option>是 Yes</option><option>否 No — 早走咗</option><option>否 No — 遲走咗</option><option>N/A</option></select></div>
       <div class="form-group wide"><label>Entry Reason (1 line)</label><input type="text" id="f-rs" placeholder="e.g. 陽燭收企MA5 + RVOL 1.4 + MACD金叉確認"></div>
       <div class="form-group full"><label>Detailed Analysis</label><textarea id="f-rl" placeholder="量價分析、支撐阻力、大市環境、板塊情況..."></textarea></div>
       <div class="form-group full"><label>Post-trade Review</label><textarea id="f-rv" placeholder="跟唔跟到計劃？有咩做得好/唔好？下次改善咩？"></textarea></div>
@@ -526,6 +530,37 @@ hr.mdivider{border:none;border-top:1px solid var(--border);margin:16px 0}
     <div class="checklist-item"><span class="cl-icon">💰</span><div class="cl-text">單一倉位唔超過總資金 <strong>5–10%</strong><div class="cl-hint">分散風險，唔好因一個倉位影響整體帳戶</div></div></div>
     <div class="checklist-item"><span class="cl-icon">📅</span><div class="cl-text">確認財報日，決定係咪<strong>持倉過財報</strong><div class="cl-hint">財報前後波動大，Swing Trade 建議財報前輕倉或平倉</div></div></div>
     <div class="checklist-item"><span class="cl-icon">🕐</span><div class="cl-text">避免<strong>週五尾市</strong>盲目入場<div class="cl-hint">週五縮量常見，等週一開盤後30分鐘睇清走勢先決定</div></div></div>
+  </div>
+</div>
+
+<!-- EXIT CHECKLIST TAB -->
+<div class="content pane" id="pane-exitchecklist">
+  <div class="card">
+    <div class="card-header"><span class="card-title">🎯 分批止賺（先解決「賺一蚊就走」）</span></div>
+    <div class="checklist-item"><span class="cl-icon">1️⃣</span><div class="cl-text">升到 <strong>1R</strong>（利潤=初始風險）先<strong>走一半</strong>倉位<div class="cl-hint">鎖定部份利潤，令你個心唔使再為「會唔會跌返轉頭」而掙扎</div></div></div>
+    <div class="checklist-item"><span class="cl-icon">2️⃣</span><div class="cl-text">餘下一半<strong>唔設固定TP</strong>，改用 Trailing Stop 坐盡趨勢<div class="cl-hint">好似 6/26 DY 嗰單，全程跟到出邊先食到 4R+</div></div></div>
+    <div class="checklist-item"><span class="cl-icon">🚫</span><div class="cl-text">未到1R之前，<strong>唔准因為「跌少少」就手動走</strong><div class="cl-hint">除非跌穿SL或者下面嘅結構性離場訊號亮起</div></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">📉 結構性離場訊號（Chandelier + MA5）</span></div>
+    <div class="checklist-item"><span class="cl-icon">🕯️</span><div class="cl-text"><strong>收盤價</strong>跌穿 MA5 = 早期警號，可考慮<strong>再減倉</strong><div class="cl-hint">只睇收盤，唔理日內插針，避免被雜訊震走</div></div></div>
+    <div class="checklist-item"><span class="cl-icon">🔻</span><div class="cl-text"><strong>Chandelier Exit</strong> 觸發（最高價 − 3×ATR）= <strong>全部離場</strong><div class="cl-hint">呢條係硬止蝕線，唔會因為普通回踩就出，但一定要跟</div></div></div>
+    <div class="checklist-item"><span class="cl-icon">📊</span><div class="cl-text">RVOL忽然放大但係<strong>陰燭</strong>（派貨訊號）<div class="cl-hint">大量陰燭 = 主力可能開始出貨，即使未跌穿MA5都要提高警覺</div></div></div>
+    <div class="checklist-item"><span class="cl-icon">〰️</span><div class="cl-text">出現<strong>量價背離</strong>（新高但成交量萎縮）<div class="cl-hint">升勢缺乏承接，考慮先行減倉</div></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">🌐 大市/宏觀轉差（提早警戒）</span></div>
+    <div class="checklist-item"><span class="cl-icon">📉</span><div class="cl-text">SPY/QQQ 轉勢向下，或 VIX <strong>&gt; 25</strong><div class="cl-hint">大市轉差時，個股嘅trailing stop可以主動調緊啲</div></div></div>
+    <div class="checklist-item"><span class="cl-icon">📅</span><div class="cl-text">臨近財報而你唔想持倉過財報<div class="cl-hint">財報前一日檢視倉位，決定減倉或全走</div></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title" style="color:var(--red)">🧠 心理紀律 — 每次出貨前問自己</span></div>
+    <div class="checklist-item"><span class="cl-icon">❓</span><div class="cl-text">我而家走，係因為<strong>訊號</strong>定係因為<strong>驚</strong>？<div class="cl-hint">如果答唔出具體邊個訊號觸發，好可能係情緒主導</div></div></div>
+    <div class="checklist-item"><span class="cl-icon">❓</span><div class="cl-text">未到1R之前，我而家嘅停手位/減倉位係邊？<div class="cl-hint">出手前應該已經寫低喺Entry Reason，唔係臨場決定</div></div></div>
+    <div style="margin-top:12px;padding:12px;border-radius:var(--radius-md);background:var(--amber-bg);border:1px solid var(--amber-border)">
+      <div style="font-size:12px;font-weight:700;color:var(--amber);margin-bottom:6px">📖 記住你自己嘅data</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.7">TAScore高（6+）嘅單，你嘅心魔早走造成嘅損失最大。<strong style="color:var(--text)">TAScore越高，越應該有耐性坐trailing stop，唔應該提早獲利了結。</strong></div>
+    </div>
   </div>
 </div>
 
@@ -710,6 +745,8 @@ function runField(name,ev){
     case 'applyMobileSort':applyMobileSort();break;
     case 'calcRisk':calcRisk();break;
     case 'calcPosition':calcPosition();break;
+    case 'calcSize':calcSize(true);break;
+    case 'calcSizeManual':sizeManuallyEdited=true;break;
     case 'restoreJSON':restoreJSON(ev);break;
     case 'importCSV':importCSV(ev);break;
   }
@@ -749,8 +786,19 @@ function calcR(t){ // realized R-multiple = reward achieved / initial risk
 function holdingDays(t){if(!t.date||!t.exitdate)return null;const d1=new Date(t.date),d2=new Date(t.exitdate);if(isNaN(d1)||isNaN(d2))return null;return Math.max(0,Math.round((d2-d1)/86400000));}
 function isClosed(t){return t.status==='Closed'&&calcPnl(t.dir,t.entry,t.exit)!==null;}
 
+// ---- position size auto-calc (shares × entry price) ----
+let sizeManuallyEdited=false;
+function calcSize(force){
+  const entry=num(document.getElementById('f-entry').value);
+  const shares=num(document.getElementById('f-shares').value);
+  if(entry===null||shares===null)return;
+  if(sizeManuallyEdited&&!force)return;
+  document.getElementById('f-size').value=(entry*shares).toFixed(2);
+}
+
 // ---- validation ----
 function liveValidate(){
+  calcSize();
   const dir=document.getElementById('f-dir').value;
   const status=document.getElementById('f-status').value;
   const entry=num(document.getElementById('f-entry').value);
@@ -792,6 +840,7 @@ function submitTrade(){
     tp:document.getElementById('f-tp').value, exit:document.getElementById('f-exit').value,
     exitdate:document.getElementById('f-exitdate').value, size:document.getElementById('f-size').value,
     fees:document.getElementById('f-fees').value, earn:document.getElementById('f-earn').value, earnhold:document.getElementById('f-earnhold').value, emo:document.getElementById('f-emo').value,
+    partialtp:document.getElementById('f-partialtp').value, trailfollow:document.getElementById('f-trailfollow').value,
     rs:document.getElementById('f-rs').value, rl:document.getElementById('f-rl').value,
     rv:document.getElementById('f-rv').value
   };
@@ -811,8 +860,10 @@ function startEdit(i){
   set('f-date',t.date);set('f-ticker',t.ticker);set('f-dir',t.dir);set('f-status',t.status);
   set('f-setup',t.setup);set('f-entry',t.entry);set('f-sl',t.sl);set('f-tp',t.tp);
   set('f-exit',t.exit);set('f-exitdate',t.exitdate);set('f-size',t.size);set('f-fees',t.fees);
+  const derivedShares=(num(t.size)!==null&&num(t.entry))?Math.round(num(t.size)/num(t.entry)):'';
+  set('f-shares',derivedShares);sizeManuallyEdited=true;
   set('f-earn',t.earn);set('f-earnhold',t.earnhold);
-  set('f-emo',t.emo);set('f-rs',t.rs);set('f-rl',t.rl);set('f-rv',t.rv);
+  set('f-emo',t.emo);set('f-partialtp',t.partialtp);set('f-trailfollow',t.trailfollow);set('f-rs',t.rs);set('f-rl',t.rl);set('f-rv',t.rv);
   document.getElementById('form-title').textContent='Edit Trade — '+t.ticker;
   document.getElementById('add-btn').textContent='Save Changes ✓';
   document.getElementById('edit-badge').style.display='inline-block';
@@ -827,8 +878,9 @@ function cancelEdit(){
   document.getElementById('cancel-edit-btn').style.display='none';
 }
 function clearForm(){
-  ['f-ticker','f-entry','f-sl','f-tp','f-exit','f-size','f-fees','f-rs','f-rl','f-rv','f-exitdate','f-earn'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('f-earnhold').value='';
+  sizeManuallyEdited=false;
+  ['f-ticker','f-entry','f-sl','f-tp','f-exit','f-size','f-shares','f-fees','f-rs','f-rl','f-rv','f-exitdate','f-earn'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-earnhold').value='';document.getElementById('f-partialtp').value='';document.getElementById('f-trailfollow').value='';
   document.getElementById('f-setup').value='';document.getElementById('f-date').value=new Date().toISOString().split('T')[0];
   document.querySelectorAll('.invalid').forEach(e=>e.classList.remove('invalid'));
   document.querySelectorAll('.field-err').forEach(e=>e.textContent='');
@@ -994,11 +1046,11 @@ function closeModal(){document.getElementById('modal-overlay').classList.remove(
 // ---- CSV ----
 function exportCSV(){
   if(!trades.length){toast('未有交易可匯出','err');return;}
-  const h=['Date','Ticker','Dir','Status','Setup','Entry','SL','TP','Exit','ExitDate','Size','Fees','EarningsDate','EarningsHold','PnL%','PnL$','R','HoldDays','TAScore',...TA_NAMES,'Emotion','Reason','Analysis','Review'];
+  const h=['Date','Ticker','Dir','Status','Setup','Entry','SL','TP','Exit','ExitDate','Size','Fees','EarningsDate','EarningsHold','PnL%','PnL$','R','HoldDays','TAScore',...TA_NAMES,'Emotion','PartialTP','TrailFollow','Reason','Analysis','Review'];
   const rows=trades.map(t=>{
     const pnl=calcPnl(t.dir,t.entry,t.exit);const pnlD=calcPnlD(t);const r=calcR(t);const days=holdingDays(t);
     const sig=t.taSignals||Array(8).fill(0);const fmt=v=>v===1?'1':v===-1?'-1':'0';
-    return [t.date,t.ticker,t.dir,t.status,t.setup,t.entry,t.sl,t.tp,t.exit||'',t.exitdate||'',t.size||'',t.fees||'',t.earn||'',t.earnhold||'',pnl!=null?pnl.toFixed(2):'',pnlD!=null?pnlD.toFixed(2):'',r!=null?r.toFixed(3):'',days!=null?days:'',t.taScore??0,...sig.map(fmt),t.emo,t.rs,t.rl,t.rv].map(csvCell).join(',');
+    return [t.date,t.ticker,t.dir,t.status,t.setup,t.entry,t.sl,t.tp,t.exit||'',t.exitdate||'',t.size||'',t.fees||'',t.earn||'',t.earnhold||'',pnl!=null?pnl.toFixed(2):'',pnlD!=null?pnlD.toFixed(2):'',r!=null?r.toFixed(3):'',days!=null?days:'',t.taScore??0,...sig.map(fmt),t.emo,t.partialtp||'',t.trailfollow||'',t.rs,t.rl,t.rv].map(csvCell).join(',');
   });
   const blob=new Blob(['\ufeff'+[h.join(','),...rows].join('\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='trading_journal.csv';a.click();
@@ -1030,7 +1082,7 @@ function importCSV(ev){
         if(!g('ticker'))continue;
         const sig=TA_NAMES.map(n=>{const v=g(n);return v==='1'||v==='✓'?1:(v==='-1'||v==='✕')?-1:0;});
         let score=parseInt(g('tascore'));if(isNaN(score))score=sig.filter(s=>s===1).length;
-        imported.push(migrate({date:g('date'),ticker:g('ticker').toUpperCase(),dir:g('dir')||'Long',status:g('status')||'Closed',setup:g('setup'),entry:g('entry'),sl:g('sl'),tp:g('tp'),exit:g('exit'),exitdate:g('exitdate'),size:g('size'),fees:g('fees'),earn:g('earningsdate'),earnhold:g('earningshold'),emo:g('emotion'),rs:g('reason'),rl:g('analysis'),rv:g('review'),taSignals:sig,taScore:score}));
+        imported.push(migrate({date:g('date'),ticker:g('ticker').toUpperCase(),dir:g('dir')||'Long',status:g('status')||'Closed',setup:g('setup'),entry:g('entry'),sl:g('sl'),tp:g('tp'),exit:g('exit'),exitdate:g('exitdate'),size:g('size'),fees:g('fees'),earn:g('earningsdate'),earnhold:g('earningshold'),emo:g('emotion'),partialtp:g('partialtp'),trailfollow:g('trailfollow'),rs:g('reason'),rl:g('analysis'),rv:g('review'),taSignals:sig,taScore:score}));
       }
       if(!imported.length){toast('搵唔到有效交易（需要 Ticker 欄）','err');return;}
       if(confirm('匯入 '+imported.length+' 筆交易？\n按「確定」加到現有記錄之上，按「取消」則取代全部。')){
